@@ -9,7 +9,7 @@
 <style>
 :root{
   --bg:#faf9ee;
-  --bg-glass:rgba(250,249,238,.92);
+  --bg-nav:#f5f3e2;
   --card:#ffffff;
   --ink:#1b2922;
   --muted:#4a5a52;
@@ -34,7 +34,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#161e1a;
-    --bg-glass:rgba(22,30,26,.92);
+    --bg-nav:#1b2520;
     --card:#212c26;
     --ink:#f4f5ed;
     --muted:#b8c7be;
@@ -54,7 +54,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#161e1a;
-  --bg-glass:rgba(22,30,26,.92);
+  --bg-nav:#1b2520;
   --card:#212c26;
   --ink:#f4f5ed;
   --muted:#b8c7be;
@@ -82,7 +82,6 @@ body{
   overflow-anchor:none;
   -webkit-tap-highlight-color:transparent;
 }
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 
 .hero{
   background:linear-gradient(165deg,#efd0cf 0%,var(--rose) 100%);
@@ -101,8 +100,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 nav{
   position:sticky;top:env(safe-area-inset-top,0px);z-index:11;
-  background:var(--bg-glass);
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  background:var(--bg-nav);
   display:flex;gap:8px;overflow-x:auto;padding:12px 16px;
   scrollbar-width:none;border-bottom:1px solid var(--line);
   overflow-anchor:none;
@@ -111,7 +109,7 @@ nav::-webkit-scrollbar{display:none}
 nav button{
   flex:none;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);
   border-radius:99px;padding:7px 15px;font:700 .88rem "Nunito Sans",sans-serif;cursor:pointer;
-  transition:background-color .2s ease,color .2s ease,transform .16s var(--ease-bounce);
+  transition:background-color .18s ease,color .18s ease,transform .14s var(--ease-bounce);
 }
 nav button:active{transform:scale(.94)}
 nav button.on{
@@ -127,7 +125,7 @@ h2{font:800 1.55rem Fraunces,Georgia,serif;margin:30px 0 14px;color:var(--sage);
   display:flex;gap:14px;background:var(--card);border:1.5px solid var(--line);
   border-radius:20px;padding:13px;margin-bottom:12px;
   box-shadow:var(--shadow);
-  transition:border-color .22s ease,background-color .22s ease,box-shadow .22s ease;
+  transition:border-color .2s ease,background-color .2s ease;
   overflow-anchor:none;
 }
 .card.in-cart{
@@ -191,7 +189,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #sheet{
   position:fixed;inset:0;z-index:30;
   background:rgba(16,28,22,.58);
-  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .28s ease,visibility .28s ease;
 }
@@ -254,7 +251,6 @@ input[type=text]:focus,input[type=tel]:focus,textarea:focus{
 .empty{text-align:center;color:var(--muted);padding:24px 0;font-weight:600}
 .hp{position:absolute;left:-9999px}
 
-/* Lightbox de foto */
 #lb{
   position:fixed;inset:0;z-index:40;background:rgba(16,28,22,.82);
   display:grid;place-items:center;padding:20px;
@@ -347,7 +343,7 @@ var C=[
 ["Brownie con helado","2 helados, gelatina, crema de leche, galleta, barquillos, frutas y miel",17499,""],
 ["Banana split","Banano, crema de leche, 2 helados, platillo, queso, frutas, galleta y miel",16999,""],
 ["Rollo de helado","Crema de leche, manzana, kiwi, uva, fresa, durazno, cereza, gelatina, barquillos y galleta",16999,""],
-["Salpicón","Papaya, melón, banano, piña, mango, fresa, manzana, uva y pera",[["Sencillo",10499],["Con helado",12999]],"",""],
+["Salpicón","Papaya, melón, banano, piña, mango, fresa, manzana, uva y pera",[["Sencillo",10499],["Con helado",12999]],""],
 ["Copa pequeña","3 helados, barquillo, galleta, crema de leche, fresa, durazno, cereza y uva",15999,""],
 ["Copa grande","4 helados, barquillo, galleta, crema de leche, fresa, durazno, cereza, kiwi y uva",18499,""]]},
 {n:"Fresas con crema",e:"🍓",h:355,i:[
@@ -432,7 +428,7 @@ $("#chips").addEventListener("click",function(e){
   if(!sec)return;
   var offset=(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)+68;
   var y=sec.getBoundingClientRect().top+window.scrollY-offset;
-  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+  window.scrollTo({top:Math.max(0,y),behavior:"auto"});
 });
 
 var chips=document.querySelectorAll("#chips button");
@@ -444,11 +440,11 @@ var io=new IntersectionObserver(function(es){
       var on=chipsNav.querySelector(".on");
       if(on){
         var targetLeft=on.offsetLeft-(chipsNav.clientWidth-on.clientWidth)/2;
-        chipsNav.scrollTo({left:Math.max(0,targetLeft),behavior:"smooth"});
+        chipsNav.scrollLeft=Math.max(0,targetLeft);
       }
     }
   });
-},{rootMargin:"-20% 0px -70% 0px"});
+},{rootMargin:"-18% 0px -72% 0px"});
 document.querySelectorAll("main section").forEach(function(s){io.observe(s)});
 
 function syncCtl(el){
