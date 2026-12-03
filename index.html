@@ -72,7 +72,7 @@
   --tilesat:28%;
 }
 *,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 68px);scroll-behavior:smooth}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 68px);overflow-anchor:none}
 body{
   margin:0;
   background:var(--bg);
@@ -105,6 +105,7 @@ nav{
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   display:flex;gap:8px;overflow-x:auto;padding:12px 16px;
   scrollbar-width:none;border-bottom:1px solid var(--line);
+  overflow-anchor:none;
 }
 nav::-webkit-scrollbar{display:none}
 nav button{
@@ -118,7 +119,8 @@ nav button.on{
   box-shadow:0 3px 10px rgba(46,92,72,.28);
 }
 
-main{max-width:720px;margin:0 auto;padding:0 16px}
+main{max-width:720px;margin:0 auto;padding:0 16px;overflow-anchor:none}
+main section{overflow-anchor:none}
 h2{font:800 1.55rem Fraunces,Georgia,serif;margin:30px 0 14px;color:var(--sage);letter-spacing:-.01em}
 
 .card{
@@ -126,58 +128,27 @@ h2{font:800 1.55rem Fraunces,Georgia,serif;margin:30px 0 14px;color:var(--sage);
   border-radius:20px;padding:13px;margin-bottom:12px;
   box-shadow:var(--shadow);
   transition:border-color .22s ease,background-color .22s ease,box-shadow .22s ease;
+  overflow-anchor:none;
 }
 .card.in-cart{
   border-color:var(--sage);
   background:var(--sage-soft);
 }
 .tile{
-  flex:none;width:76px;height:76px;border-radius:16px;display:grid;place-items:center;
-  font-size:2.15rem;background:hsl(var(--h) var(--tilesat) var(--tile));
-  overflow:hidden;position:relative;
-  border:1px solid rgba(46,92,72,.12);
+  flex:none;width:72px;height:72px;border-radius:16px;display:grid;place-items:center;
+  font-size:2.1rem;background:hsl(var(--h) var(--tilesat) var(--tile));
+  overflow:hidden;position:relative;padding:0;border:0;cursor:pointer;
 }
-@media (min-width:520px){
-  .tile{width:84px;height:84px}
-}
+.tile:not(.has-img){cursor:default}
 .tile img{
-  width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform .35s var(--ease-spring);
+  width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;
 }
-.tile.has-img{cursor:zoom-in}
-.tile.has-img:hover img{transform:scale(1.07)}
 .tile.has-img::after{
   content:"🔍";position:absolute;right:4px;bottom:4px;
-  font-size:.65rem;line-height:1;padding:3px 4px;border-radius:8px;
-  background:rgba(22,30,26,.65);color:#fff;backdrop-filter:blur(4px);
-  pointer-events:none;
+  font-size:.68rem;line-height:1;background:rgba(27,41,34,.72);
+  color:#fff;padding:3px;border-radius:6px;
 }
 
-/* Visor ligero (Lightbox) para ampliar la foto del producto */
-#lightbox{
-  position:fixed;inset:0;z-index:40;
-  background:rgba(16,28,22,.82);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  display:grid;place-items:center;padding:20px;
-  opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .25s ease,visibility .25s ease;
-}
-#lightbox.open{opacity:1;visibility:visible;pointer-events:auto}
-#lightbox figure{
-  margin:0;max-width:440px;width:100%;background:var(--card);
-  border-radius:24px;overflow:hidden;box-shadow:var(--shadow-lg);
-  transform:scale(.92);transition:transform .3s var(--ease-spring);
-}
-#lightbox.open figure{transform:scale(1)}
-#lightbox img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-#lightbox figcaption{
-  padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;
-}
-#lightbox figcaption b{font:800 1.05rem "Nunito Sans",sans-serif;color:var(--ink)}
-#lightbox button{
-  border:0;border-radius:99px;padding:7px 14px;background:var(--sage);color:var(--sagefg);
-  font:700 .85rem "Nunito Sans",sans-serif;cursor:pointer;
-}
 .info{flex:1;min-width:0}
 h3{margin:0;font:800 1.05rem "Nunito Sans",sans-serif;color:var(--ink)}
 .info p{margin:3px 0 8px;font-size:.89rem;color:var(--muted);line-height:1.4}
@@ -188,10 +159,7 @@ h3{margin:0;font:800 1.05rem "Nunito Sans",sans-serif;color:var(--ink)}
 .row b{font-weight:800;font-size:1rem;color:var(--sage)}
 
 .ctl{display:inline-flex;align-items:center;gap:6px}
-.ctl i{
-  min-width:24px;text-align:center;font-style:normal;font-weight:800;font-size:.98rem;
-  color:var(--ink);
-}
+.ctl i{min-width:24px;text-align:center;font-style:normal;font-weight:800;font-size:.98rem;color:var(--ink)}
 .ctl button{
   width:36px;height:36px;border-radius:50%;border:0;
   background:var(--sage);color:var(--sagefg);font:800 1.25rem/1 sans-serif;cursor:pointer;
@@ -200,9 +168,7 @@ h3{margin:0;font:800 1.05rem "Nunito Sans",sans-serif;color:var(--ink)}
 }
 .ctl button:hover{background:var(--sage-hover)}
 .ctl button:active{transform:scale(.85)}
-.ctl button[data-d="-1"]{
-  background:var(--card);color:var(--sage);border:1.5px solid var(--sage);
-}
+.ctl button[data-d="-1"]{background:var(--card);color:var(--sage);border:1.5px solid var(--sage)}
 .ctl button.hidden,.ctl i.hidden{display:none}
 
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--rose-deep);outline-offset:2px}
@@ -288,9 +254,23 @@ input[type=text]:focus,input[type=tel]:focus,textarea:focus{
 .empty{text-align:center;color:var(--muted);padding:24px 0;font-weight:600}
 .hp{position:absolute;left:-9999px}
 
+/* Lightbox de foto */
+#lb{
+  position:fixed;inset:0;z-index:40;background:rgba(16,28,22,.82);
+  display:grid;place-items:center;padding:20px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .25s ease,visibility .25s ease;
+}
+#lb.open{opacity:1;visibility:visible;pointer-events:auto}
+.lb-box{
+  max-width:420px;width:100%;background:var(--card);border-radius:22px;padding:14px;
+  box-shadow:var(--shadow-lg);text-align:center;
+}
+.lb-box img{width:100%;max-height:60vh;object-fit:cover;border-radius:14px;display:block}
+.lb-title{margin:12px 0 4px;font-weight:800;font-size:1.05rem;color:var(--ink)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  html{scroll-behavior:auto}
 }
 </style>
 </head>
@@ -337,39 +317,20 @@ input[type=text]:focus,input[type=tel]:focus,textarea:focus{
   </div>
 </div>
 
-<div id="lightbox" role="dialog" aria-modal="true" aria-label="Vista previa del producto">
-  <figure>
-    <img id="lb-img" src="" alt="">
-    <figcaption>
-      <b id="lb-cap"></b>
-      <button type="button" id="lb-close">Cerrar</button>
-    </figcaption>
-  </figure>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Vista ampliada del producto">
+  <div class="lb-box">
+    <img id="lb-img" alt="">
+    <p class="lb-title" id="lb-title"></p>
+    <button class="btn alt" id="lb-close" type="button">Cerrar</button>
+  </div>
 </div>
 
 <script>
 var WA="573204506874";
-
-/*
- * CÓMO AGREGAR TUS PROPIAS FOTOS AL MENÚ:
- * Cada producto tiene la estructura:
- *   ["Nombre", "Descripción", Precio_o_Variantes, "ruta_o_url_de_la_foto"]
- *
- * Ejemplos para el 4to elemento (it[3]):
- *   - Carpeta local junto al HTML:  "imgs/ensalada-especial.webp"
- *   - Enlace externo (CDN/Cloud):   "https://tusitio.com/fotos/waffle.jpg"
- *   - Si lo dejas vacío ("") o sin 4to elemento, se mostrará automáticamente el emoji de la categoría.
- */
-var DEMO_IMG={
-  ensalada:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde2e4"/><stop offset="100%" stop-color="#fad2e1"/></linearGradient></defs><rect width="200" height="200" fill="url(#g1)"/><ellipse cx="100" cy="135" rx="68" ry="34" fill="#ffffff" stroke="#e2ece9" stroke-width="4"/><circle cx="72" cy="108" r="24" fill="#ff5964"/><circle cx="126" cy="110" r="24" fill="#ffca3a"/><circle cx="100" cy="95" r="26" fill="#8ac926"/><circle cx="100" cy="72" r="18" fill="#fff8f0"/><circle cx="100" cy="56" r="8" fill="#d90429"/><path d="M56 122 Q100 148 144 122" fill="none" stroke="#f4a261" stroke-width="5" stroke-linecap="round"/></svg>'),
-  banana:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="100%" stop-color="#ffe066"/></linearGradient></defs><rect width="200" height="200" fill="url(#g2)"/><ellipse cx="100" cy="142" rx="74" ry="24" fill="#fff" stroke="#e9ecef" stroke-width="4"/><path d="M36 118 Q100 155 164 118 Q145 138 100 138 Q55 138 36 118 Z" fill="#ffd166"/><circle cx="76" cy="104" r="24" fill="#f7ede2"/><circle cx="124" cy="104" r="24" fill="#f28482"/><circle cx="100" cy="88" r="22" fill="#84a59d"/><circle cx="76" cy="80" r="6" fill="#d62828"/><circle cx="124" cy="80" r="6" fill="#d62828"/></svg>'),
-  fresas:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffccd5"/><stop offset="100%" stop-color="#ffb3c1"/></linearGradient></defs><rect width="200" height="200" fill="url(#g3)"/><path d="M58 84 L142 84 L130 158 Q100 170 70 158 Z" fill="#ffffff" opacity=".92"/><path d="M62 110 Q100 126 138 110 L132 146 Q100 158 68 146 Z" fill="#fff8f0"/><path d="M72 82 C72 64 98 64 98 82 C98 98 85 106 85 106 C85 106 72 98 72 82 Z" fill="#e63946"/><path d="M102 80 C102 62 128 62 128 80 C128 96 115 104 115 104 C115 104 102 96 102 80 Z" fill="#d62828"/><path d="M80 65 L85 72 L90 65 M110 63 L115 70 L120 63" stroke="#2b9348" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'),
-  waffle:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#faedcd"/><stop offset="100%" stop-color="#e9edc9"/></linearGradient></defs><rect width="200" height="200" fill="url(#g4)"/><circle cx="100" cy="112" r="58" fill="#d4a373"/><g stroke="#bc6c25" stroke-width="4"><line x1="65" y1="75" x2="65" y2="149"/><line x1="88" y1="62" x2="88" y2="162"/><line x1="112" y1="62" x2="112" y2="162"/><line x1="135" y1="75" x2="135" y2="149"/><line x1="52" y1="90" x2="148" y2="90"/><line x1="46" y1="112" x2="154" y2="112"/><line x1="52" y1="134" x2="148" y2="134"/></g><circle cx="100" cy="96" r="18" fill="#fefae0"/><circle cx="84" cy="108" r="11" fill="#e63946"/><circle cx="116" cy="108" r="11" fill="#8ac926"/></svg>')
-};
-
+// Estructura de cada producto: [nombre, descripcion, precio_o_variantes, url_o_ruta_imagen_opcional]
 var C=[
 {n:"Ensaladas",e:"🥗",h:350,i:[
-["Mini especial","Frutas, 1 helado, crema de leche, queso, galleta y miel",9999,DEMO_IMG.ensalada],
+["Mini especial","Frutas, 1 helado, crema de leche, queso, galleta y miel",9999,""],
 ["Mini súper","Frutas con durazno, cereza, kiwi y pitaya, 1 helado, crema, queso, galleta y miel",11999,""],
 ["Mini mixta","Frutas, cereza, crema de leche, coco, queso, galleta, 1 helado y miel",14499,""],
 ["Natural","Frutas surtidas con durazno, cereza, kiwi, higo y pitaya, galleta y miel",14999,""],
@@ -384,17 +345,17 @@ var C=[
 ["Súper Campiñita","Frutas, 2 helados, platillo, crema de leche, queso, galleta y miel",24499,""]]},
 {n:"Postres y copas",e:"🍨",h:20,i:[
 ["Brownie con helado","2 helados, gelatina, crema de leche, galleta, barquillos, frutas y miel",17499,""],
-["Banana split","Banano, crema de leche, 2 helados, platillo, queso, frutas, galleta y miel",16999,DEMO_IMG.banana],
+["Banana split","Banano, crema de leche, 2 helados, platillo, queso, frutas, galleta y miel",16999,""],
 ["Rollo de helado","Crema de leche, manzana, kiwi, uva, fresa, durazno, cereza, gelatina, barquillos y galleta",16999,""],
-["Salpicón","Papaya, melón, banano, piña, mango, fresa, manzana, uva y pera",[["Sencillo",10499],["Con helado",12999]],""],
+["Salpicón","Papaya, melón, banano, piña, mango, fresa, manzana, uva y pera",[["Sencillo",10499],["Con helado",12999]],"",""],
 ["Copa pequeña","3 helados, barquillo, galleta, crema de leche, fresa, durazno, cereza y uva",15999,""],
 ["Copa grande","4 helados, barquillo, galleta, crema de leche, fresa, durazno, cereza, kiwi y uva",18499,""]]},
 {n:"Fresas con crema",e:"🍓",h:355,i:[
-["Fresas con crema","Fresas y crema de leche",[["Pequeña",13499],["Grande",17999]],DEMO_IMG.fresas],
+["Fresas con crema","Fresas y crema de leche",[["Pequeña",13499],["Grande",17999]],""],
 ["Fresas con chocolate","Fresas y chocolate",19999,""],
 ["Campifresas 12 oz","Chocolate, crema de la casa, quimbaya, barquillo y 3 toppings a elección",17999,""]]},
 {n:"Waffles",e:"🧇",h:38,i:[
-["Explosión frutal","Waffle, fresa, durazno, banano, kiwi, chantilly y nutella",18999,DEMO_IMG.waffle],
+["Explosión frutal","Waffle, fresa, durazno, banano, kiwi, chantilly y nutella",18999,""],
 ["Nute-helado","Waffle, nutella, dos helados, fresa, durazno, cereza y chantilly",20499,""],
 ["Tradicional","Waffle, nutella, banano y fresa",16999,""],
 ["Helaquipe","Waffle, salsa de arequipe, dos helados, fresa, durazno, cereza y chantilly",19499,""],
@@ -436,23 +397,27 @@ var C=[
 
 var $=function(s){return document.querySelector(s)},L={},cart={},M=$("#menu");
 function fmt(n){return "$"+n.toLocaleString("es-CO")}
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function ctlMarkup(){
   return '<button type="button" data-d="-1" class="hidden" aria-label="Quitar uno">−</button><i class="hidden">0</i><button type="button" data-d="1" aria-label="Agregar">+</button>';
 }
 
-C.forEach(function(c,ci){c.i.forEach(function(it,ii){var vs=typeof it[2]==="number"?[["",it[2]]]:it[2];vs.forEach(function(v,vi){L[ci+"."+ii+"."+vi]={n:it[0]+(v[0]&&vs.length>1?" ("+v[0]+")":""),p:v[1]}})})});
+C.forEach(function(c,ci){
+  c.i.forEach(function(it,ii){
+    var vs=typeof it[2]==="number"?[["",it[2]]]:it[2];
+    vs.forEach(function(v,vi){
+      L[ci+"."+ii+"."+vi]={n:it[0]+(v[0]&&vs.length>1?" ("+v[0]+")":""),p:v[1]};
+    });
+  });
+});
 
 M.innerHTML=C.map(function(c,ci){
   return '<section id="c'+ci+'"><h2>'+c.n+'</h2>'+c.i.map(function(it,ii){
     var vs=typeof it[2]==="number"?[["",it[2]]]:it[2];
-    var imgUrl=it[3]&&it[3].trim();
-    /* Si existe foto (it[3]), renderiza <img>; si falla al cargar (onerror), vuelve automáticamente al emoji de respaldo */
-    var media=imgUrl
-      ?'<div class="tile has-img" style="--h:'+c.h+'" data-zoom="'+esc(imgUrl)+'" data-title="'+esc(it[0])+'" role="button" tabindex="0" aria-label="Ampliar foto de '+esc(it[0])+'"><img src="'+esc(imgUrl)+'" alt="'+esc(it[0])+'" loading="lazy" onerror="var p=this.parentNode;p.classList.remove(\'has-img\');p.removeAttribute(\'data-zoom\');p.removeAttribute(\'role\');p.removeAttribute(\'tabindex\');p.textContent=\''+c.e+'\'"></div>'
-      :'<div class="tile" style="--h:'+c.h+'" aria-hidden="true">'+c.e+'</div>';
-
-    return '<article class="card" data-item="'+ci+'.'+ii+'">'+media+'<div class="info"><h3>'+it[0]+'</h3>'+(it[1]?'<p>'+it[1]+'</p>':'')+vs.map(function(v,vi){
+    var imgSrc=typeof it[3]==="string"?it[3].trim():"";
+    var tileHtml=imgSrc
+      ? '<button type="button" class="tile has-img" style="--h:'+c.h+'" data-img="'+imgSrc.replace(/"/g,'&quot;')+'" data-title="'+it[0].replace(/"/g,'&quot;')+'" aria-label="Ver foto de '+it[0].replace(/"/g,'&quot;')+'"><img src="'+imgSrc.replace(/"/g,'&quot;')+'" alt="'+it[0].replace(/"/g,'&quot;')+'" loading="lazy" onerror="this.parentElement.classList.remove(\'has-img\');this.parentElement.innerHTML=\''+c.e+'\';this.parentElement.disabled=true"></button>'
+      : '<div class="tile" style="--h:'+c.h+'" aria-hidden="true">'+c.e+'</div>';
+    return '<article class="card" data-item="'+ci+'.'+ii+'">'+tileHtml+'<div class="info"><h3>'+it[0]+'</h3>'+(it[1]?'<p>'+it[1]+'</p>':'')+vs.map(function(v,vi){
       var k=ci+"."+ii+"."+vi;
       return '<div class="row"><span>'+(vs.length>1?v[0]+" ":"")+'<b>'+fmt(v[1])+'</b></span><span class="ctl" data-k="'+k+'">'+ctlMarkup()+'</span></div>';
     }).join("")+'</div></article>';
@@ -462,19 +427,28 @@ M.innerHTML=C.map(function(c,ci){
 $("#chips").innerHTML=C.map(function(c,i){return '<button type="button" data-s="c'+i+'">'+c.n+'</button>'}).join("");
 $("#chips").addEventListener("click",function(e){
   var b=e.target.closest("button");
-  if(b)document.getElementById(b.dataset.s).scrollIntoView({behavior:"smooth"});
+  if(!b)return;
+  var sec=document.getElementById(b.dataset.s);
+  if(!sec)return;
+  var offset=(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)+68;
+  var y=sec.getBoundingClientRect().top+window.scrollY-offset;
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
 });
 
 var chips=document.querySelectorAll("#chips button");
+var chipsNav=$("#chips");
 var io=new IntersectionObserver(function(es){
   es.forEach(function(e){
     if(e.isIntersecting){
       chips.forEach(function(b){b.classList.toggle("on",b.dataset.s===e.target.id)});
-      var on=$("#chips .on");
-      if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+      var on=chipsNav.querySelector(".on");
+      if(on){
+        var targetLeft=on.offsetLeft-(chipsNav.clientWidth-on.clientWidth)/2;
+        chipsNav.scrollTo({left:Math.max(0,targetLeft),behavior:"smooth"});
+      }
     }
   });
-},{rootMargin:"-30% 0px -65% 0px"});
+},{rootMargin:"-20% 0px -70% 0px"});
 document.querySelectorAll("main section").forEach(function(s){io.observe(s)});
 
 function syncCtl(el){
@@ -513,6 +487,14 @@ function render(){
 }
 
 document.addEventListener("click",function(e){
+  var imgBtn=e.target.closest("button[data-img]");
+  if(imgBtn){
+    $("#lb-img").src=imgBtn.dataset.img;
+    $("#lb-img").alt=imgBtn.dataset.title;
+    $("#lb-title").textContent=imgBtn.dataset.title;
+    $("#lb").classList.add("open");
+    return;
+  }
   var b=e.target.closest("button[data-d]");
   if(!b)return;
   e.preventDefault();
@@ -520,6 +502,10 @@ document.addEventListener("click",function(e){
   if(q<=0)delete cart[k];else cart[k]=Math.min(q,20);
   render();
 });
+
+function closeLb(){$("#lb").classList.remove("open")}
+$("#lb-close").onclick=closeLb;
+$("#lb").addEventListener("click",function(e){if(e.target.id==="lb")closeLb()});
 
 function show(n){
   var v1=$("#v1"),v2=$("#v2");
@@ -532,30 +518,9 @@ function show(n){
 
 $("#fab").onclick=function(){$("#sheet").classList.add("open");show(1)};
 $("#sheet").addEventListener("click",function(e){if(e.target.id==="sheet"||e.target.hasAttribute("data-close"))$("#sheet").classList.remove("open")});
-
-/* Visor de imagen (Lightbox) al tocar una foto del menú */
-function openLightbox(tile){
-  var src=tile.getAttribute("data-zoom");
-  if(!src)return;
-  $("#lb-img").src=src;
-  $("#lb-img").alt=tile.getAttribute("data-title")||"";
-  $("#lb-cap").textContent=tile.getAttribute("data-title")||"";
-  $("#lightbox").classList.add("open");
-}
-function closeLightbox(){
-  $("#lightbox").classList.remove("open");
-}
-document.addEventListener("click",function(e){
-  var tile=e.target.closest(".tile.has-img");
-  if(tile){openLightbox(tile);return}
-  if(e.target.id==="lightbox"||e.target.id==="lb-close")closeLightbox();
-});
 document.addEventListener("keydown",function(e){
-  if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("has-img")){
-    e.preventDefault();openLightbox(e.target);
-  }
   if(e.key==="Escape"){
-    if($("#lightbox").classList.contains("open"))closeLightbox();
+    if($("#lb").classList.contains("open"))closeLb();
     else if($("#sheet").classList.contains("open"))$("#sheet").classList.remove("open");
   }
 });
