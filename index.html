@@ -68,9 +68,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .step-enter{animation:stepIn .25s var(--sp)}
 @keyframes stepIn{from{opacity:0;transform:translateX(12px)}}
 .panel h2{margin:0 0 12px}
-.v1-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.v1-top h2{margin:0}
-.clr-btn{background:none;border:0;color:#c93b2b;font:700 .86rem "Nunito Sans",sans-serif;cursor:pointer;padding:4px 6px}
 .st{font:700 .8rem "Nunito Sans",sans-serif;color:var(--muted);margin-left:8px}
 .line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .line>span:first-child{font-weight:700}
@@ -123,10 +120,7 @@ input.bad{border-color:#c93b2b}
   <div class="panel">
     <div class="handle" aria-hidden="true"></div>
     <div id="v1" class="step-view">
-      <div class="v1-top">
-        <h2>Tu pedido<span class="st">Paso 1 de 2</span></h2>
-        <button class="clr-btn" id="clr" type="button">Vaciar carrito</button>
-      </div>
+      <h2>Tu pedido<span class="st">Paso 1 de 2</span></h2>
       <div id="lines"></div>
       <div class="tot"><span>Subtotal</span><span id="sub"></span></div>
       <p class="note">El domicilio se confirma por WhatsApp según tu dirección.</p>
@@ -252,7 +246,7 @@ var OP={"4.0":[0,["Fresa","Durazno","Cereza","Kiwi","Banano","Chocolate","Perlas
 
 var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)},L={},cart={},M=$("#menu"),pk=null;
 function fmt(n){return "$"+n.toLocaleString("es-CO")}
-function q(s){return String(s).replace(/"/g,""")}
+function q(s){return String(s).replace(/"/g,"&quot;")}
 function ctl(){return '<button type="button" data-d="-1" class="hidden" aria-label="Quitar uno">−</button><i class="hidden">0</i><button type="button" data-d="1" aria-label="Agregar">+</button>'}
 function info(k){var p=k.split("|"),b=L[p[0]];return{n:b.n+(p[1]?" ("+p[1]+")":""),p:b.p}}
 function qty(k){var t=0;for(var x in cart)if(x===k||x.indexOf(k+"|")===0)t+=cart[x];return t}
@@ -311,7 +305,6 @@ function render(){
     m.classList.toggle("hidden",!n);c.classList.toggle("hidden",!n);c.textContent=n});
   $$(".card").forEach(function(d){var p=d.dataset.item+".";d.classList.toggle("in-cart",ks.some(function(k){return k.indexOf(p)===0}))});
   $("#go").disabled=!ks.length;
-  $("#clr").classList.toggle("hidden",!ks.length);
   store("cp_cart",cart);
 }
 function chg(k,d){
@@ -321,10 +314,6 @@ function chg(k,d){
   if(d>0){var f=$("#fab");f.classList.remove("pop");void f.offsetWidth;f.classList.add("pop");
     toast("Agregado ✓ "+info(k).n);if(navigator.vibrate)navigator.vibrate(10)}
 }
-$("#clr").onclick=function(){
-  if(!Object.keys(cart).length)return;
-  cart={};render();beep(400,.1,0,.6);toast("Carrito vaciado");
-};
 var tt;function toast(m){var e=$("#ts");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},1400)}
 // Sonido (apagado por defecto, se recuerda la elección)
 var AC,snd=store("cp_snd")===true,sb=$("#snd");
