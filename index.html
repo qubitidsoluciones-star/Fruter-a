@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Campiñita, frutería y heladería</title>
+<meta property="og:title" content="Campiñita · Frutería y heladería"><meta property="og:description" content="Arma tu pedido y envíalo por WhatsApp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
 <style>
 :root{--bg:#faf9ee;--bg-nav:#f5f3e2;--card:#fff;--ink:#1b2922;--muted:#4a5a52;--sage:#2e5c48;--sage-hover:#224737;--sage-soft:#eaf2ee;--sagefg:#fff;--rose:#e6b3b2;--rose-deep:#c98a88;--line:#dcd8c6;--shadow:0 3px 12px rgba(27,41,34,.07);--shadow-lg:0 12px 30px rgba(27,41,34,.22);--tile:90%;--tilesat:48%;--sp:cubic-bezier(.22,1,.36,1);--bo:cubic-bezier(.34,1.56,.64,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -19,7 +20,9 @@ body.lock{overflow:hidden}
 .hero p{margin:6px 0 0;font-weight:700;color:#2b2020}
 .badge{display:inline-block;margin-top:12px;font-size:.84rem;font-weight:800;color:#1d3b2e;background:rgba(255,255,255,.8);padding:5px 14px;border-radius:99px}
 .acts{display:flex;gap:8px;justify-content:center;margin-top:12px}
-.acts a{color:#1d3b2e;background:rgba(255,255,255,.55);border:1.5px solid #1d3b2e;border-radius:99px;padding:7px 14px;font-weight:800;font-size:.86rem;text-decoration:none}
+.card.off{opacity:.55}.ag{font-style:normal;font-weight:800;color:var(--muted);font-size:.85rem}
+.acts button{font-family:inherit;cursor:pointer}
+.acts a,.acts button{color:#1d3b2e;background:rgba(255,255,255,.55);border:1.5px solid #1d3b2e;border-radius:99px;padding:7px 14px;font-weight:800;font-size:.86rem;text-decoration:none}
 .sb{max-width:720px;margin:16px auto 0;padding:0 16px}
 .sb input{width:100%;padding:12px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg-nav);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;border-bottom:1px solid var(--line);margin-top:12px}
@@ -105,7 +108,7 @@ input.bad{border-color:#c93b2b}
   <h1>Campiñita</h1>
   <p>Frutería y heladería en Quiroga</p>
   <span class="badge" id="op"></span>
-  <div class="acts"><a href="https://wa.me/573204506874" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://www.google.com/maps/search/?api=1&query=Cll+32+sur+19a+03+Quiroga+Bogota" target="_blank" rel="noopener">📍 Cómo llegar</a></div>
+  <div class="acts"><a href="https://wa.me/573204506874" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://www.google.com/maps/search/?api=1&query=Cll+32+sur+19a+03+Quiroga+Bogota" target="_blank" rel="noopener">📍 Cómo llegar</a><button id="snd" type="button" aria-pressed="false">🔇 Sonido</button></div>
 </header>
 <div class="sb"><input id="q" type="search" placeholder="Buscar: waffle, fresas, malteada…" aria-label="Buscar productos"></div>
 <nav id="chips" aria-label="Categorías"></nav>
@@ -168,7 +171,7 @@ input.bad{border-color:#c93b2b}
 </div>
 
 <script>
-var WA="573204506874",H=[11,21]; // H = horario [apertura, cierre] en hora 24h: AJÚSTALO
+var WA="573204506874",H=[11,21],OFF=[]; // H = horario [apertura, cierre] en hora 24h: AJÚSTALO
 // Producto: [nombre, descripcion, precio_o_variantes, url_imagen_opcional]
 var C=[
 {n:"Ensaladas",e:"🥗",h:350,i:[
@@ -260,8 +263,8 @@ M.innerHTML=C.map(function(c,ci){
     var vs=typeof it[2]==="number"?[["",it[2]]]:it[2],img=(it[3]||"").trim(),t=q(it[0]);
     var tile=img?'<button type="button" class="tile has-img" style="--h:'+c.h+'" data-img="'+q(img)+'" data-title="'+t+'" aria-label="Ver foto de '+t+'"><img src="'+q(img)+'" alt="'+t+'" loading="lazy" onerror="this.parentElement.classList.remove(\'has-img\');this.parentElement.innerHTML=\''+c.e+'\';this.parentElement.disabled=true"></button>'
       :'<div class="tile" style="--h:'+c.h+'" aria-hidden="true">'+c.e+'</div>';
-    return '<article class="card" style="--i:'+Math.min(n++,9)+'" data-item="'+ci+'.'+ii+'">'+tile+'<div class="info"><h3>'+it[0]+'</h3>'+(it[1]?'<p>'+it[1]+'</p>':'')+vs.map(function(v,vi){
-      return '<div class="row"><span>'+(vs.length>1?v[0]+" ":"")+'<b>'+fmt(v[1])+'</b></span><span class="ctl" data-k="'+ci+"."+ii+"."+vi+'">'+ctl()+'</span></div>';
+    var off=OFF.indexOf(it[0])>-1;return '<article class="card'+(off?' off':'')+'" style="--i:'+Math.min(n++,9)+'" data-item="'+ci+'.'+ii+'">'+tile+'<div class="info"><h3>'+it[0]+'</h3>'+(it[1]?'<p>'+it[1]+'</p>':'')+vs.map(function(v,vi){
+      return '<div class="row"><span>'+(vs.length>1?v[0]+" ":"")+'<b>'+fmt(v[1])+'</b></span>'+(off?'<em class="ag">Agotado</em>':'<span class="ctl" data-k="'+ci+"."+ii+"."+vi+'">'+ctl()+'</span>')+'</div>';
     }).join("")+'</div></article>';
   }).join("")+'</section>';
 }).join("");
@@ -307,10 +310,16 @@ function render(){
 function chg(k,d){
   var n=(cart[k]||0)+d;if(n<=0)delete cart[k];else cart[k]=Math.min(n,20);
   render();
+  if(d>0)beep(520,.12);else beep(400,.1,0,.6);
   if(d>0){var f=$("#fab");f.classList.remove("pop");void f.offsetWidth;f.classList.add("pop");
     toast("Agregado ✓ "+info(k).n);if(navigator.vibrate)navigator.vibrate(10)}
 }
 var tt;function toast(m){var e=$("#ts");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},1400)}
+// Sonido (apagado por defecto, se recuerda la elección)
+var AC,snd=store("cp_snd")===true,sb=$("#snd");
+function beep(f,d,t,r){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+(t||0);o.type="sine";o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*(r||1.5),n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.12,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
+function sl(){sb.textContent=snd?"🔊 Sonido":"🔇 Sonido";sb.setAttribute("aria-pressed",snd)}
+sl();sb.onclick=function(){snd=!snd;store("cp_snd",snd);sl();beep(660,.12)};
 
 // Hojas inferiores
 function openSh(s){s.classList.add("open");document.body.classList.add("lock");var f=s.querySelector("button:not(.handle)");setTimeout(function(){f&&f.focus({preventScroll:true})},60)}
@@ -383,7 +392,7 @@ $("#v2").addEventListener("submit",function(e){
   if($("#o").value.trim())m+="\nNota: "+$("#o").value.trim();
   store("cp_cust",{n:$("#n").value.trim(),p:tel,a:$("#a").value.trim(),r:$("#r").value.trim()});
   var url="https://wa.me/"+WA+"?text="+encodeURIComponent(m),w=window.open(url,"_blank");
-  cart={};render();show(3);
+  cart={};render();show(3);beep(523,.14);beep(784,.22,.14);
   if(!w)location.href=url;
 });
 
