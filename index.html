@@ -27,11 +27,21 @@ body.lock{overflow:hidden}
 .sb input{width:100%;padding:12px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
 .rcv{display:block;width:100%;margin-top:10px;padding:11px 16px;border-radius:14px;border:1.5px dashed var(--sage);background:var(--sage-soft);color:var(--sage);font:800 .92rem "Nunito Sans",sans-serif;cursor:pointer}
 .rcv[hidden]{display:none}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg-nav);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;border-bottom:1px solid var(--line);margin-top:12px}
+#nw{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg-nav);border-bottom:1px solid var(--line);margin-top:12px;transition:box-shadow .25s}
+#nw.up{box-shadow:0 8px 18px -8px rgba(27,41,34,.32)}
+#nw::before,#nw::after{content:"";position:absolute;top:0;bottom:0;width:30px;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s}
+#nw::before{left:0;background:linear-gradient(90deg,var(--bg-nav),transparent)}
+#nw::after{right:0;width:64px;background:linear-gradient(270deg,var(--bg-nav) 35%,transparent)}
+#nw.fl::before,#nw.fr::after{opacity:1}
+#nx{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);font:800 1.3rem/1 sans-serif;padding:0 0 2px;box-shadow:var(--shadow-lg);cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .14s var(--bo)}
+#nw.fr #nx{opacity:1;pointer-events:auto}
+#nx:active{transform:translateY(-50%) scale(.88)}
+nav{position:relative;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:none;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);border-radius:99px;padding:8px 15px;font:700 .88rem "Nunito Sans",sans-serif;cursor:pointer;transition:background-color .18s,color .18s,transform .14s var(--bo)}
+#pill{position:absolute;left:0;top:0;border-radius:99px;background:var(--sage);box-shadow:0 5px 14px rgba(46,92,72,.38);pointer-events:none;opacity:0;transition:transform .45s var(--bo),width .45s var(--bo),height .45s var(--bo)}
+nav button{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:6px;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);border-radius:99px;padding:8px 15px;font:700 .88rem "Nunito Sans",sans-serif;cursor:pointer;opacity:.82;transition:background-color .18s,color .18s,opacity .18s,transform .3s var(--bo)}
+nav button.on{background:transparent;color:var(--sagefg);opacity:1;transform:scale(1.06)}
 nav button:active{transform:scale(.94)}
-nav button.on{background:var(--sage);color:var(--sagefg);box-shadow:0 3px 10px rgba(46,92,72,.28)}
 main{max-width:720px;margin:0 auto;padding:0 16px;overflow-anchor:none}
 h2{font:800 1.55rem Fraunces,Georgia,serif;margin:30px 0 14px;color:var(--sage)}
 .card{display:flex;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:13px;margin-bottom:12px;box-shadow:var(--shadow);transition:border-color .2s,background-color .2s;animation:up .45s var(--sp) both;animation-delay:calc(var(--i,0)*35ms)}
@@ -116,7 +126,7 @@ input.bad{border-color:#c93b2b}
   <div class="acts"><a href="https://wa.me/573204506874" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://www.google.com/maps/search/?api=1&query=Cll+32+sur+19a+03+Quiroga+Bogota" target="_blank" rel="noopener">📍 Cómo llegar</a><button id="snd" type="button" aria-pressed="false">🔇 Sonido</button></div>
 </header>
 <div class="sb"><input id="q" type="search" placeholder="Buscar: waffle, fresas, malteada…" aria-label="Buscar productos"><button id="rcv" class="rcv" type="button" hidden>↩ Recuperar mi último pedido</button></div>
-<nav id="chips" aria-label="Categorías"></nav>
+<div id="nw"><nav id="chips" aria-label="Categorías"></nav><button id="nx" type="button" aria-label="Ver más categorías">›</button></div>
 <main id="menu"></main>
 <button id="fab" type="button"><span id="fq"></span><span id="ft"></span></button>
 <div id="ts" role="status"></div>
@@ -277,7 +287,7 @@ M.innerHTML=C.map(function(c,ci){
   }).join("")+'</section>';
 }).join("");
 
-$("#chips").innerHTML=C.map(function(c,i){return '<button type="button" data-s="c'+i+'">'+c.n+'</button>'}).join("");
+$("#chips").innerHTML='<i id="pill"></i>'+C.map(function(c,i){return '<button type="button" data-s="c'+i+'"><span aria-hidden="true">'+c.e+'</span>'+c.n+'</button>'}).join("");
 $("#chips").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   var s=document.getElementById(b.dataset.s);if(!s||s.hidden)return;
@@ -288,8 +298,35 @@ var chips=$$("#chips button"),nav=$("#chips");
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
   chips.forEach(function(b){b.classList.toggle("on",b.dataset.s===e.target.id)});
   var on=nav.querySelector(".on");if(on)nav.scrollLeft=Math.max(0,on.offsetLeft-(nav.clientWidth-on.clientWidth)/2);
+  mv();
 }})},{rootMargin:"-18% 0px -72% 0px"});
 $$("main section").forEach(function(s){io.observe(s)});
+
+// Menú de categorías: pastilla deslizante, degradados en los bordes y sombra al pegarse
+var pill=$("#pill"),nw=$("#nw"),sp=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0;
+function mv(first){var on=nav.querySelector(".on");if(!on)return;
+  var w=on.offsetWidth*1.06,h=on.offsetHeight*1.06;
+  if(first)pill.style.transition="none";
+  pill.style.width=w+"px";pill.style.height=h+"px";
+  pill.style.transform="translate("+(on.offsetLeft-(w-on.offsetWidth)/2)+"px,"+(on.offsetTop-(h-on.offsetHeight)/2)+"px)";
+  pill.style.opacity=1;
+  if(first){void pill.offsetWidth;pill.style.transition=""}}
+function fd(){var m=nav.scrollWidth-nav.clientWidth;nw.classList.toggle("fl",nav.scrollLeft>4);nw.classList.toggle("fr",nav.scrollLeft<m-4)}
+nav.addEventListener("scroll",fd,{passive:true});
+addEventListener("scroll",function(){nw.classList.toggle("up",nw.getBoundingClientRect().top<=sp+1)},{passive:true});
+addEventListener("resize",function(){mv(true);fd()});
+addEventListener("load",function(){mv(true);fd()});fd();
+$("#nx").onclick=function(){nav.scrollBy({left:Math.round(nav.clientWidth*.6),behavior:"smooth"})};
+// Empujoncito: una sola vez por visita, el menú se desliza un poco para mostrar que hay más
+(function(){var u=0;["pointerdown","wheel","touchstart"].forEach(function(t){nav.addEventListener(t,function(){u=1},{passive:true})});
+  var seen;try{seen=sessionStorage.getItem("cp_nudge")}catch(e){}
+  if(seen||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  setTimeout(function(){
+    if(u||nav.scrollLeft>4||nav.scrollWidth<=nav.clientWidth+4||nw.getBoundingClientRect().top>innerHeight)return;
+    try{sessionStorage.setItem("cp_nudge","1")}catch(e){}
+    nav.scrollTo({left:60,behavior:"smooth"});
+    setTimeout(function(){if(!u)nav.scrollTo({left:0,behavior:"smooth"})},650);
+  },1200)})();
 
 $("#q").addEventListener("input",function(){
   var t=this.value.toLowerCase().trim();
