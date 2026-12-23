@@ -634,5 +634,32 @@ $("#q").addEventListener("input",function(){
 @media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#101a13;--bg-nav:#152218;--card:#1b2a1f;--ink:#f4f7ee;--muted:#bccbbd;--line:#34482f}
 .tile,.big{background:#243629}}
 </style>
+<!-- Aviso de búsqueda vacía y botón atrás del celular -->
+<p id="nada" class="pista" role="status" hidden>No encontramos ese producto. Prueba con otra palabra.</p>
+<script>
+(function(){
+$("#menu").insertAdjacentElement("beforebegin",$("#nada"));
+$("#q").addEventListener("input",function(){$("#nada").hidden=!!$("main section:not([hidden])")});
+
+var capas=["#fi","#sheet","#pk","#secs"].map($),hondo=0,saltar=false;
+function abiertas(){return capas.filter(function(x){return x.classList.contains("open")})}
+function ajustar(){
+  if(saltar)return;
+  var n=abiertas().length;
+  while(hondo<n){history.pushState({capa:++hondo},"")}
+  if(n<hondo){saltar=true;var atras=n-hondo;hondo=n;history.go(atras)}
+}
+var ob=new MutationObserver(ajustar);
+capas.forEach(function(x){ob.observe(x,{attributes:true,attributeFilter:["class"]})});
+history.scrollRestoration="manual";
+addEventListener("popstate",function(){
+  if(saltar){saltar=false;ajustar();return}
+  var a=abiertas(),s=a.filter(function(x){return x.classList.contains("sh")}).pop();
+  if(!a.length)return;
+  hondo--;
+  if(s)closeSh(s);else $("#fx").click();
+});
+})();
+</script>
 </body>
 </html>
