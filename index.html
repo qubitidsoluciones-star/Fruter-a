@@ -137,8 +137,9 @@ input.bad{border-color:#c93b2b}
     <div id="v1" class="step-view">
       <h2>Tu pedido<span class="st">Paso 1 de 2</span></h2>
       <div id="lines"></div>
+      <div id="emp"></div>
       <div class="tot"><span>Subtotal</span><span id="sub"></span></div>
-      <p class="note">El domicilio se confirma por WhatsApp según tu dirección.</p>
+      <p class="note">El domicilio se confirma por WhatsApp según tu dirección. Si un producto no muestra valor de empaque, también se confirma por allí.</p>
       <button class="btn" id="go" type="button">Continuar</button>
       <button class="btn alt" data-close type="button">Seguir pidiendo</button>
       <button class="btn danger" id="clr" type="button" hidden>Vaciar pedido</button>
@@ -192,9 +193,9 @@ var WA="573204506874",H=[11,21],OFF=[]; // H = horario [apertura, cierre] en hor
 // Producto: [nombre, descripcion, precio_o_variantes, url_imagen_opcional]
 var C=[
 {n:"Ensaladas",e:"🥗",h:350,i:[
-["Mini especial","Frutas, 1 helado, crema de leche, queso, galleta y miel",9999,""],
-["Mini súper","Frutas con durazno, cereza, kiwi y pitaya, 1 helado, crema, queso, galleta y miel",11999,""],
-["Mini mixta","Frutas, cereza, crema de leche, coco, queso, galleta, 1 helado y miel",14499,""],
+["Mini especial","Frutas, 1 helado, crema de leche, queso, galleta y miel",9999,"https://qubitidsoluciones-star.github.io/Fruter-a/MINI%20%20ESPECIAL%20%2010700.jpg"],
+["Mini súper","Frutas con durazno, cereza, kiwi y pitaya, 1 helado, crema, queso, galleta y miel",11999,"https://qubitidsoluciones-star.github.io/Fruter-a/MINI%20SUPER%20%2012700.jpg"],
+["Mini mixta","Frutas, cereza, crema de leche, coco, queso, galleta, 1 helado y miel",14499,"https://qubitidsoluciones-star.github.io/Fruter-a/MINI%20MISTA%20%2015200.jpg"],
 ["Natural","Frutas surtidas con durazno, cereza, kiwi, higo y pitaya, galleta y miel",14999,""],
 ["Corriente","Frutas, crema de leche, queso, galleta y miel",15999,""],
 ["Especial","Frutas, 1 helado, crema de leche, queso, galleta y miel",18499,""],
@@ -256,6 +257,8 @@ var C=[
 ["Porción de queso","",5499,""],["Porción de crema","",5499,""],["Porción de coco","",5999,""],
 ["Porción de helado","",4999,""],["Porción de topping","",3499,""],["Porción de fruta","",8499,""]]}
 ];
+// Valor del empaque por unidad (para llevar o domicilio). Agrega aquí los demás.
+var EMP={"Mini especial":701,"Mini súper":701,"Mini mixta":701};
 // Opciones elegibles: "cat.item":[máx (0 = según variante), lista]. Se exige elegir exactamente el máximo.
 var OP={"4.0":[0,["Fresa","Durazno","Cereza","Kiwi","Banano","Chocolate","Perlas explosivas","Gomitas","Grajeas","Brownie","Milo"]],
 "6.1":[1,["Chocolate","Vainilla","Mora","Nata","Arequipe","Mandarina","Ron con pasas","Oreo","Maracuyá","Frutos rojos"]],
@@ -266,13 +269,14 @@ var clr=$("#clr"),rcv=$("#rcv"),ct,MAXQ=20,LAST_MS=30*60000;
 function fmt(n){return "$"+n.toLocaleString("es-CO")}
 function q(s){return String(s).replace(/"/g,"&quot;")}
 function ctl(){return '<button type="button" data-d="-1" class="hidden" aria-label="Quitar uno">−</button><i class="hidden">0</i><button type="button" data-d="1" aria-label="Agregar">+</button>'}
-function info(k){var p=k.split("|"),b=L[p[0]];return{n:b.n+(p[1]?" ("+p[1]+")":""),p:b.p}}
+function info(k){var p=k.split("|"),b=L[p[0]];return{n:b.n+(p[1]?" ("+p[1]+")":""),p:b.p,e:b.e}}
+function empTot(){var t=0;for(var k in cart)t+=info(k).e*cart[k];return t}
 function qty(k){var t=0;for(var x in cart)if(x===k||x.indexOf(k+"|")===0)t+=cart[x];return t}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
 C.forEach(function(c,ci){c.i.forEach(function(it,ii){
   var vs=typeof it[2]==="number"?[["",it[2]]]:it[2];
-  vs.forEach(function(v,vi){L[ci+"."+ii+"."+vi]={n:it[0]+(v[0]&&vs.length>1?" ("+v[0]+")":""),p:v[1]}});
+  vs.forEach(function(v,vi){L[ci+"."+ii+"."+vi]={n:it[0]+(v[0]&&vs.length>1?" ("+v[0]+")":""),p:v[1],e:EMP[it[0]]||0}});
 })});
 
 var n=0;
@@ -282,7 +286,7 @@ M.innerHTML=C.map(function(c,ci){
     var tile=img?'<button type="button" class="tile has-img" style="--h:'+c.h+'" data-img="'+q(img)+'" data-title="'+t+'" aria-label="Ver foto de '+t+'"><img src="'+q(img)+'" alt="'+t+'" loading="lazy" onerror="this.parentElement.classList.remove(\'has-img\');this.parentElement.innerHTML=\''+c.e+'\';this.parentElement.disabled=true"></button>'
       :'<div class="tile" style="--h:'+c.h+'" aria-hidden="true">'+c.e+'</div>';
     var off=OFF.indexOf(it[0])>-1;return '<article class="card'+(off?' off':'')+'" style="--i:'+Math.min(n++,9)+'" data-item="'+ci+'.'+ii+'">'+tile+'<div class="info"><h3>'+it[0]+'</h3>'+(it[1]?'<p>'+it[1]+'</p>':'')+vs.map(function(v,vi){
-      return '<div class="row"><span>'+(vs.length>1?v[0]+" ":"")+'<b>'+fmt(v[1])+'</b></span>'+(off?'<em class="ag">Agotado</em>':'<span class="ctl" data-k="'+ci+"."+ii+"."+vi+'">'+ctl()+'</span>')+'</div>';
+      return '<div class="row"><span>'+(vs.length>1?v[0]+" ":"")+'<b>'+fmt(v[1])+'</b>'+(EMP[it[0]]?'<small class="emp">en el local<br>Para llevar: <strong>'+fmt(v[1]+EMP[it[0]])+'</strong> (empaque '+fmt(EMP[it[0]])+')</small>':'')+'</span>'+(off?'<em class="ag">Agotado</em>':'<span class="ctl" data-k="'+ci+"."+ii+"."+vi+'">'+ctl()+'</span>')+'</div>';
     }).join("")+'</div></article>';
   }).join("")+'</section>';
 }).join("");
@@ -346,10 +350,13 @@ function lastOrder(){var l=store("cp_last");return l&&l.c&&Date.now()-l.t<LAST_M
 function render(){
   var t=0,qn=0,ks=Object.keys(cart),fab=$("#fab");
   ks.forEach(function(k){var i=info(k);t+=i.p*cart[k];qn+=cart[k]});
+  var em=empTot();
+  $("#emp").innerHTML=em?'<div class="line"><span>Productos</span><span>'+fmt(t)+'</span></div><div class="line"><span>Empaque</span><span>'+fmt(em)+'</span></div>':"";
+  t+=em;
   fab.classList.toggle("show",qn>0);
   $("#fq").textContent="Ver pedido ("+qn+")";$("#ft").textContent=fmt(t);$("#sub").textContent=fmt(t);
   $("#lines").innerHTML=ks.length?ks.map(function(k){var i=info(k);
-    return '<div class="line"><span>'+i.n+'<br><small>'+fmt(i.p)+' c/u</small></span><span class="ctl" data-k="'+k+'">'+ctl()+'</span></div>'}).join(""):'<p class="empty">Aún no has agregado nada.</p>';
+    return '<div class="line"><span>'+i.n+'<br><small>'+fmt(i.p)+' c/u'+(i.e?' + empaque '+fmt(i.e):'')+'</small></span><span class="ctl" data-k="'+k+'">'+ctl()+'</span></div>'}).join(""):'<p class="empty">Aún no has agregado nada.</p>';
   $$(".ctl").forEach(function(el){
     var k=el.dataset.k,n=qty(k),m=el.querySelector('[data-d="-1"]'),c=el.querySelector("i");
     m.classList.toggle("hidden",!n);c.classList.toggle("hidden",!n);c.textContent=n});
@@ -466,6 +473,7 @@ $("#v2").addEventListener("submit",function(e){
   if(!$("#ok").checked){$("#er").textContent="Acepta el tratamiento de datos para continuar.";return}
   var t=0,m="*Pedido Campiñita*\n";
   for(var k in cart){var i=info(k);t+=i.p*cart[k];m+="• "+cart[k]+" x "+i.n+" — "+fmt(i.p*cart[k])+"\n"}
+  var em=empTot();if(em)m+="\nProductos: "+fmt(t)+"\nEmpaque: "+fmt(em);t+=em;
   m+="\nSubtotal: "+fmt(t)+"\nEntrega: "+document.querySelector("input[name=t]:checked").value+" (domicilio por confirmar)\nNombre: "+$("#n").value.trim()+"\nCelular: "+tel;
   if(dom)m+="\nDirección: "+$("#a").value.trim()+($("#r").value.trim()?" ("+$("#r").value.trim()+")":"");
   if($("#o").value.trim())m+="\nNota: "+$("#o").value.trim();
@@ -702,5 +710,6 @@ b.onclick=function(){
 };
 })();
 </script>
+<style>.emp{display:block;font-size:.82rem;color:var(--muted);line-height:1.5}.emp strong{color:var(--sage)}.row{padding:4px 0}</style>
 </body>
 </html>
