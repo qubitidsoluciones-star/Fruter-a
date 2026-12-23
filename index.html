@@ -622,5 +622,17 @@ $("#q").addEventListener("input",function(){
 });
 })();
 </script>
+<!-- Verde limón (alternativa A) -->
+<style>
+:root:root{--sage:#1b6b3a;--sage-soft:#eef7df}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--sage:#a5d86a;--sage-soft:rgba(122,185,41,.16);--sagefg:#0e1a10}}
+#fab,.ctl button[data-d="1"],.btn:not(.alt):not(.danger){background:#7ab929;color:#10240f}
+</style>
+<!-- Modo oscuro verde bosque (versión 2) -->
+<style>
+:root:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#101a13;--bg-nav:#152218;--card:#1b2a1f;--ink:#f4f7ee;--muted:#bccbbd;--line:#34482f}
+.tile,.big{background:#243629}}
+</style>
 </body>
 </html>
