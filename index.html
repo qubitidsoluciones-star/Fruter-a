@@ -661,5 +661,45 @@ addEventListener("popstate",function(){
 });
 })();
 </script>
+<!-- Cómo pedir, tus datos y créditos -->
+<style>
+#pie{max-width:720px;margin:28px auto 0;padding:0 16px 8px;color:var(--muted);font-size:.9rem}
+#pie details{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 16px;margin-bottom:10px}
+#pie summary{cursor:pointer;font-weight:800;color:var(--sage);padding:14px 0}
+#pie li{margin-bottom:6px}
+#pie a{color:var(--sage);font-weight:800}
+#borrar{width:100%;min-height:44px;margin:0 0 14px;border:1.5px solid var(--sage);border-radius:14px;background:transparent;color:var(--sage);font:800 .9rem "Nunito Sans",sans-serif;cursor:pointer}
+#cred{text-align:center;margin:18px 0 0;line-height:1.7}
+</style>
+<footer id="pie">
+<details id="uso"><summary>Cómo pedir</summary><ol>
+<li>Elige tus productos y toca <b>+</b>.</li><li>Toca <b>Ver pedido</b> y revisa las cantidades.</li><li>Escribe tus datos y elige domicilio o recoger.</li><li>Envía el mensaje en WhatsApp. El pedido queda confirmado cuando el negocio responde.</li></ol></details>
+<details id="datos"><summary>Política de uso y protección de datos</summary>
+<p><b>Responsable:</b> Campiñita, Calle 32 Sur # 19a-03, barrio Quiroga, Bogotá. WhatsApp 320 450 6874.</p>
+<p><b>Uso de la página:</b> sirve para consultar la carta y armar pedidos. Precios, disponibilidad y entrega los confirma el negocio por WhatsApp.</p>
+<p><b>Qué pedimos:</b> nombre, celular, dirección y referencias para domicilios, y la nota que escribas.</p>
+<p><b>Para qué:</b> solo para preparar, confirmar y entregar tu pedido.</p>
+<p><b>Dónde quedan:</b> en el chat de WhatsApp del negocio y en este celular. La página no tiene base de datos propia.</p>
+<p><b>Tus derechos:</b> puedes consultar, corregir o pedir que borren tus datos, y retirar tu autorización, escribiendo al WhatsApp del negocio.</p>
+<button type="button" id="borrar">Borrar mis datos de este celular</button></details>
+<p id="cred">Desarrollo e implementación: <b>QubitId</b><br>Jose Jimy Guluma C · <a href="https://wa.me/573227002789" target="_blank" rel="noopener">322 700 2789</a><br><a href="mailto:qubitid.soluciones@gmail.com">qubitid.soluciones@gmail.com</a><br>Creado con apoyo de Claude, IA de Anthropic</p>
+</footer>
+<script>
+(function(){
+$("main").insertAdjacentElement("afterend",$("#pie"));
+function ver(id){var d=$(id);d.open=true;d.scrollIntoView({block:"start"})}
+$(".acts").insertAdjacentHTML("beforeend",'<button type="button" id="como">❓ Cómo pedir</button>');
+$("#como").onclick=function(){ver("#uso")};
+var chk=$("#ok").parentNode;
+chk.insertAdjacentHTML("afterend",'<button type="button" class="btn alt" id="leer">Leer la política de datos</button>');
+$("#leer").onclick=function(){$("#sheet").classList.remove("open");document.body.classList.remove("lock");setTimeout(function(){ver("#datos")},350)};
+var b=$("#borrar"),armado;
+b.onclick=function(){
+  if(!armado){armado=true;b.textContent="¿Seguro? Toca de nuevo para borrar";setTimeout(function(){armado=false;b.textContent="Borrar mis datos de este celular"},3000);return}
+  try{["cust","last","cart"].forEach(function(k){localStorage.removeItem("cp_"+k)})}catch(e){}
+  location.reload();
+};
+})();
+</script>
 </body>
 </html>
