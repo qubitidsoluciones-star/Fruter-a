@@ -480,5 +480,147 @@ var sv=store("cp_cart");
 if(sv&&typeof sv==="object")for(var k in sv)if(L[k.split("|")[0]]&&sv[k]>0)cart[k]=Math.min(sv[k],MAXQ);
 render();
 </script>
+<!-- Mejoras Campiñita: integrado -->
+<style>
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fe,:root:not([data-theme="light"]) .btn.danger:not(.arm){color:#ff8a7a;border-color:#ff8a7a}}
+.sb input,input[type=text],input[type=tel],textarea{border-color:#7a8a6f}
+@media (prefers-color-scheme:dark){.sb input,input[type=text],input[type=tel],textarea{border-color:#6f8a7c}}
+input.bad{border-color:#c93b2b}
+.card.off{opacity:.85}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline-color:var(--sage)}
+.card{cursor:pointer}
+html.lk{overflow:hidden}
+#nw{display:flex;align-items:center}
+#nw nav{flex:1;min-width:0}
+#nw::before{left:56px}
+#todas{flex:none;width:44px;height:44px;margin-left:10px;z-index:3;border-radius:50%;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);font-size:1.2rem;cursor:pointer}
+.lista button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;margin-top:6px;padding:0 14px;border-radius:14px;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);font:800 .95rem "Nunito Sans",sans-serif;cursor:pointer}
+.lista button[aria-current="true"]{background:var(--sage);color:var(--sagefg)}
+#fi{position:fixed;inset:0;z-index:25;background:rgba(16,28,22,.7);display:none;align-items:flex-end;justify-content:center}
+#fi.open{display:flex}
+.fbox{width:100%;max-width:520px;max-height:94%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 14px)}
+.fbar{display:flex;justify-content:space-between;align-items:center;padding:0 16px 10px;font-weight:800}
+.fbar button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);font-size:1.2rem;cursor:pointer}
+#fsw{padding:0 16px 10px}
+#track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 16px}
+.big{height:min(40vh,320px);border-radius:20px;display:grid;place-items:center;font-size:6rem;overflow:hidden;background:hsl(var(--h) var(--tilesat) var(--tile))}
+.big img{width:100%;height:100%;object-fit:contain}
+.slide h3{font:800 1.4rem Fraunces,Georgia,serif;color:var(--sage);margin:12px 0 4px}
+.slide p{margin:0 0 8px;color:var(--muted)}
+#fsig{margin:0;padding:10px 16px 0;text-align:center;color:var(--muted);font-weight:700;font-size:.86rem}
+.fbox>.btn{width:calc(100% - 32px);margin:8px 16px 0}
+</style>
+<script>
+(function(){
+document.body.insertAdjacentHTML("beforeend",
+'<div id="fi" role="dialog" aria-modal="true" aria-label="Detalle del producto"><div class="fbox">'+
+'<div class="fbar"><button type="button" id="fprev" aria-label="Anterior">‹</button><span id="fnum"></span><button type="button" id="fnext" aria-label="Siguiente">›</button><button type="button" id="fx" aria-label="Cerrar">✕</button></div>'+
+'<div id="fsw"><button type="button" id="fsec" class="btn alt" aria-expanded="false"></button><div id="flist" class="lista" hidden></div></div>'+
+'<div id="track"></div><p id="fsig" hidden></p><button type="button" class="btn alt" id="fver">Ver pedido</button></div></div>'+
+'<div id="secs" class="sh" role="dialog" aria-modal="true" aria-label="Secciones"><div class="panel"><h2>Secciones</h2><div id="slist" class="lista"></div><button type="button" class="btn alt" data-close>Cerrar</button></div></div>');
+$("#nw").insertAdjacentHTML("afterbegin",'<button type="button" id="todas" aria-label="Ver todas las secciones">☰</button>');
+var fi=$("#fi"),tr=$("#track"),secs=$("#secs"),cards=[],grupos=[];
+function info2(s){return C[+s.id.slice(1)]}
+function titulo(s){return info2(s).e+" "+info2(s).n}
+function visibles(s){return cards.filter(function(c){return c.parentNode===s})}
+function pos(){return Math.round(tr.scrollLeft/(tr.clientWidth||1))}
+function ir(i,suave){tr.scrollTo({left:i*tr.clientWidth,behavior:suave?"smooth":"auto"})}
+function botones(lista,actual){return lista.map(function(s,i){return '<button type="button" data-i="'+i+'" aria-current="'+(s===actual)+'"><span>'+titulo(s)+'</span><span>'+s.querySelectorAll(".card:not([hidden])").length+'</span></button>'}).join("")}
+function verLista(v){$("#flist").hidden=!v;$("#fsec").setAttribute("aria-expanded",v)}
+function num(){
+  var c=cards[pos()];if(!c)return;
+  var s=c.parentNode,v=visibles(s),i=v.indexOf(c),sig=grupos[grupos.indexOf(s)+1];
+  $("#fnum").textContent=(i+1)+" de "+v.length;
+  $("#fsec").textContent=titulo(s)+" ▾";
+  $("#fsig").hidden=!(sig&&i===v.length-1);
+  if(sig)$("#fsig").textContent="Sigue: "+titulo(sig)+" →";
+}
+function abrir(card){
+  cards=[].slice.call($$("main section:not([hidden]) .card:not([hidden])"));
+  grupos=cards.map(function(c){return c.parentNode}).filter(function(s,i,a){return a.indexOf(s)===i});
+  tr.innerHTML="";
+  cards.forEach(function(c){
+    var d=document.createElement("div"),box=document.createElement("div"),img=c.querySelector(".tile img"),cat=info2(c.parentNode);
+    d.className="slide";box.className="big";box.style.setProperty("--h",cat.h);
+    if(img){var f=new Image();f.loading="lazy";f.alt=img.alt;f.src=img.src;f.onerror=function(){box.textContent=cat.e};box.appendChild(f)}else box.textContent=cat.e;
+    d.appendChild(box);
+    [].forEach.call(c.querySelectorAll("h3,.info>p,.row"),function(x){d.appendChild(x.cloneNode(true))});
+    tr.appendChild(d);
+  });
+  verLista(false);fi.classList.add("open");document.documentElement.classList.add("lk");
+  ir(cards.indexOf(card));num();render();$("#fx").focus({preventScroll:true});
+}
+function cerrar(){
+  var c=cards[pos()];fi.classList.remove("open");document.documentElement.classList.remove("lk");
+  if(c)c.scrollIntoView({block:"center"});
+}
+$("#menu").addEventListener("click",function(e){
+  var c=e.target.closest(".card");if(!c||e.target.closest(".ctl"))return;
+  e.stopPropagation();abrir(c);
+});
+tr.addEventListener("scroll",num,{passive:true});
+$("#fprev").onclick=function(){ir(pos()-1,true)};
+$("#fnext").onclick=function(){ir(pos()+1,true)};
+$("#fx").onclick=cerrar;
+fi.addEventListener("click",function(e){if(e.target===fi)cerrar()});
+$("#fver").onclick=function(){cerrar();$("#fab").classList.contains("show")?$("#fab").click():(show(1),openSh($("#sheet")))};
+$("#fsec").onclick=function(){
+  if(!$("#flist").hidden)return verLista(false);
+  $("#flist").innerHTML=botones(grupos,cards[pos()].parentNode);verLista(true);
+};
+$("#flist").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  ir(cards.indexOf(visibles(grupos[+b.dataset.i])[0]));verLista(false);num();
+};
+var menu=[];
+$("#todas").onclick=function(){
+  menu=[].slice.call($$("main section:not([hidden])"));
+  var on=$("#chips .on");
+  $("#slist").innerHTML=botones(menu,on&&document.getElementById(on.dataset.s));
+  openSh(secs);
+};
+secs.onclick=function(e){
+  var b=e.target.closest("button[data-i]");
+  if(b){closeSh(secs);$('#chips button[data-s="'+menu[+b.dataset.i].id+'"]').click()}
+  else if(e.target===secs||e.target.hasAttribute("data-close"))closeSh(secs);
+};
+document.addEventListener("keydown",function(e){
+  if(!fi.classList.contains("open")||$(".sh.open"))return;
+  if(e.key==="Escape")cerrar();if(e.key==="ArrowLeft")ir(pos()-1,true);if(e.key==="ArrowRight")ir(pos()+1,true);
+},true);
+})();
+</script>
+<!-- Identidad Campiñita: frambuesa y amarillo -->
+<style>
+:root:root{--bg:#fffbf7;--bg-nav:#fff1ee;--card:#fff;--ink:#2a1c1f;--muted:#64524f;--sage:#1f5a3a;--sage-soft:#edf5ee;--sagefg:#fff;--line:#eed9d5;--rose-deep:#8e1f3f}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#1a1214;--bg-nav:#22171a;--card:#271b1e;--ink:#faf1f2;--muted:#cdb8ba;--sage:#8fd0a8;--sage-soft:rgba(143,208,168,.14);--sagefg:#0e1a12;--line:#4a363a;--rose-deep:#ffd166}}
+.hero{background:#8e1f3f;color:#fff;box-shadow:0 6px 20px rgba(142,31,63,.3)}
+.hero h1{color:#ffd166}
+.hero p{color:#fff}
+.badge{background:#fff;color:#8e1f3f}
+.acts{flex-wrap:wrap}
+.acts a,.acts button{color:#fff;background:rgba(255,255,255,.12);border-color:#fff}
+.hero :focus-visible{outline-color:#ffd166}
+#fab{background:#b8293f;color:#fff}
+.tile{width:110px;height:110px;align-self:flex-start}
+@media (max-width:360px){.tile{width:92px;height:92px}}
+.card .info>p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pista{max-width:720px;margin:14px auto 0;padding:0 16px;text-align:center;color:var(--muted);font-weight:700;font-size:.88rem}
+</style>
+<script>
+(function(){
+$(".hero p").insertAdjacentHTML("afterend","<p>Calle 32 Sur # 19a-03, barrio Quiroga</p>");
+$(".acts a").insertAdjacentHTML("afterend",'<a href="tel:+573204506874">📞 320 450 6874</a>');
+$("#menu").insertAdjacentHTML("beforebegin",'<p class="pista">👆 Toca un producto para verlo en grande</p>');
+function sinTildes(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+$("#q").addEventListener("input",function(){
+  var t=sinTildes(this.value.trim());
+  $$("main section").forEach(function(s){var n=0;
+    s.querySelectorAll(".card").forEach(function(d){d.hidden=sinTildes(d.textContent).indexOf(t)<0;if(!d.hidden)n++});
+    s.hidden=!n});
+});
+})();
+</script>
 </body>
 </html>
