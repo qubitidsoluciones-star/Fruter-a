@@ -840,5 +840,80 @@ $("#deshacer button").onclick=function(){
 </script>
 <style>.row:has(.emp){flex-wrap:wrap}.row:has(.emp)>span:first-child{flex:1 1 100%}.row:has(.emp) .ctl{margin-left:auto}</style>
 <style>[hidden]{display:none!important}</style>
+<!-- Formulario con límites, avisos por campo y celebración -->
+<style>
+.av{display:flex;justify-content:space-between;gap:8px;min-height:1.3em;margin-top:3px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.av b{color:#c93b2b}.av span{margin-left:auto;white-space:nowrap}
+@media (prefers-color-scheme:dark){.av b{color:#ff8a7a}}
+#v2 .malo{border-color:#c93b2b!important;outline:1px solid #c93b2b}
+#v2 .fe:not(#er){display:none}
+.fruta{position:fixed;top:-50px;z-index:63;font-size:2rem;pointer-events:none}
+</style>
+<script>
+(function(){
+var quieto=matchMedia("(prefers-reduced-motion:reduce)");
+var texto=/[^\p{L}\p{N} .,;:#\-()\/¿?¡!°\n]/gu;
+var R={
+ n:{max:40,quita:/[^\p{L} '.\-]/gu,aviso:"Solo letras y espacios",falta:"Escribe tu nombre (mínimo 3 letras)",ok:function(v){return v.replace(/[^\p{L}]/gu,"").length>=3}},
+ p:{max:10,quita:/\D/g,aviso:"Solo números",falta:"El celular tiene 10 dígitos y empieza por 3",ok:function(v){return /^3\d{9}$/.test(v)}},
+ a:{max:80,quita:texto,aviso:"Ese símbolo no se permite",falta:"Escribe la dirección completa",ok:function(v){return v.trim().length>=8&&/\d/.test(v)}},
+ r:{max:80,quita:texto,aviso:"Ese símbolo no se permite"},
+ o:{max:150,quita:texto,aviso:"Ese símbolo no se permite"}
+};
+function decir(id,m){
+  var r=R[id],el=$("#"+id),av=$("#av-"+id);
+  av.innerHTML="<b></b><span></span>";av.firstChild.textContent=m||"";
+  av.lastChild.textContent=el.value.length+"/"+r.max+(el.value.length>=r.max&&id!=="p"?" · límite":"");
+}
+function limpiar(id){
+  var r=R[id],el=$("#"+id),v=el.value,pos=el.selectionStart;
+  if(id==="p"){var d=v.replace(/\D/g,"");if(d.length>10&&d.indexOf("57")===0)d=d.slice(2)}
+  var n=v.replace(r.quita,"");if(id==="p"&&d!==undefined)n=d;
+  var quitado=n.length<v.length;n=n.slice(0,r.max);
+  if(n!==v){el.value=n;try{var q=Math.max(0,pos-(v.length-n.length));el.setSelectionRange(q,q)}catch(e){}}
+  return quitado;
+}
+Object.keys(R).forEach(function(id){
+  var el=$("#"+id);
+  el.maxLength=id==="p"?16:R[id].max;
+  el.insertAdjacentHTML("afterend",'<div class="av" id="av-'+id+'" aria-live="polite"></div>');
+  limpiar(id);decir(id);
+  el.addEventListener("input",function(){var q=limpiar(id);el.classList.remove("malo");el.removeAttribute("aria-invalid");decir(id,q?R[id].aviso:"")});
+});
+$("#ok").addEventListener("change",function(){$("#er").textContent=""});
+function temblar(el){
+  el.scrollIntoView({block:"center",behavior:quieto.matches?"auto":"smooth"});
+  if(!quieto.matches&&el.animate)el.animate([0,-8,8,-6,6,0].map(function(x){return{transform:"translateX("+x+"px)"}}),400);
+}
+document.addEventListener("submit",function(e){
+  if(e.target.id!=="v2")return;
+  var dom=$("input[name=t]:checked").value==="Domicilio",mal=null;
+  ["n","p","a"].forEach(function(id){
+    if(id==="a"&&!dom)return;
+    var el=$("#"+id);if(R[id].ok(el.value))return;
+    el.classList.add("malo");el.setAttribute("aria-invalid","true");decir(id,R[id].falta);mal=mal||el;
+  });
+  if(!mal&&!$("#ok").checked){mal=$("#ok").parentNode;$("#er").textContent="Acepta el tratamiento de datos para continuar."}
+  if(!mal)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  temblar(mal);if(mal.focus)mal.focus({preventScroll:true});
+},true);
+function llover(){
+  if(quieto.matches||!document.body.animate)return;
+  ["🍓","🥝","🍌","🍇","🍑","🍦","🍒","🍍","🍓","🥭","🍉","🧇"].forEach(function(f,i){
+    var s=document.createElement("span");s.className="fruta";s.textContent=f;s.style.left=(i*37%92)+"%";document.body.appendChild(s);
+    s.animate([{transform:"none"},{transform:"translateY("+(innerHeight+100)+"px) rotate("+(i%2?220:-220)+"deg)"}],{duration:1300+i%4*180,delay:i*60,easing:"ease-in",fill:"backwards"}).onfinish=function(){s.remove()};
+  });
+}
+new MutationObserver(function(){
+  if($("#v3").hidden)return;
+  setTimeout(function(){
+    if(!document.hidden)return llover();
+    document.addEventListener("visibilitychange",function v(){if(!document.hidden){document.removeEventListener("visibilitychange",v);llover()}});
+  },600);
+}).observe($("#v3"),{attributes:true,attributeFilter:["hidden"]});
+})();
+</script>
+<style>#fi.open{animation:fondo .3s}#fi.open .fbox{animation:sube .36s cubic-bezier(.22,1,.36,1)}@keyframes fondo{from{opacity:0}}@keyframes sube{from{transform:translateY(100%)}}@media (prefers-reduced-motion:reduce){#fi.open,#fi.open .fbox{animation:none}}</style>
 </body>
 </html>
